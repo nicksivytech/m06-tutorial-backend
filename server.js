@@ -46,7 +46,7 @@ app.post('/api/items', async (req, res) => {
       await newItem.save();
       return res.json(newItem);
     }
-
+    
     const newItem = { name: itemName };
     memoryItems.push(newItem);
     res.json(newItem);
