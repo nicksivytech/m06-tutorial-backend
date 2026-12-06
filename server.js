@@ -7,31 +7,48 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// MongoDB Connection with safe error handling
+let memoryItems = [{ name: 'Sample Item from Server' }];
+let isConnected = false;
+
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/tutorialDB';
 
 mongoose.connect(MONGO_URI)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err.message));
+  .then(() => {
+    isConnected = true;
+    console.log('Connected to MongoDB');
+  })
+  .catch(err => {
+    console.log('Running with in-memory storage (MongoDB offline):', err.message);
+  });
 
-// Simple Schema & Model
 const ItemSchema = new mongoose.Schema({ name: String });
 const Item = mongoose.model('Item', ItemSchema);
 
-// API Routes
 app.get('/api/items', async (req, res) => {
   try {
-    const items = await Item.find();
-    res.json(items);
+    if (isConnected) {
+      const items = await Item.find();
+      return res.json(items);
+    }
+    res.json(memoryItems);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.json(memoryItems);
   }
 });
 
 app.post('/api/items', async (req, res) => {
   try {
-    const newItem = new Item({ name: req.body.name });
-    await newItem.save();
+    const itemName = req.body.name;
+    if (!itemName) return res.status(400).json({ error: 'Name is required' });
+
+    if (isConnected) {
+      const newItem = new Item({ name: itemName });
+      await newItem.save();
+      return res.json(newItem);
+    }
+
+    const newItem = { name: itemName };
+    memoryItems.push(newItem);
     res.json(newItem);
   } catch (err) {
     res.status(500).json({ error: err.message });
