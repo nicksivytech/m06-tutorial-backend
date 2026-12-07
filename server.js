@@ -25,6 +25,11 @@ mongoose.connect(MONGO_URI)
 const ItemSchema = new mongoose.Schema({ name: String });
 const Item = mongoose.model('Item', ItemSchema);
 
+// Root route so visiting the URL directly shows a friendly message
+app.get('/', (req, res) => {
+  res.send('Module 6 Tutorial Backend is running successfully!');
+});
+
 app.get('/api/items', async (req, res) => {
   try {
     if (isConnected) {
