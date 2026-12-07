@@ -12,6 +12,7 @@ let isConnected = false;
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/tutorialDB';
 
+// Connect to MongoDB in the background without blocking server startup
 mongoose.connect(MONGO_URI)
   .then(() => {
     isConnected = true;
@@ -55,5 +56,8 @@ app.post('/api/items', async (req, res) => {
   }
 });
 
+// CRITICAL FOR RENDER: Bind immediately to '0.0.0.0' and process.env.PORT
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
+});
